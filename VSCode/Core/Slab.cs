@@ -190,6 +190,10 @@ namespace TFModFortRiseShift
           owned.Add(new Point(x, y));
         }
       }
+
+      // Le decor suit la grille : c'est le JEU qui repeint, avec ses propres tuiles et
+      // son propre choix de bords selon les voisines.
+      RealTiles.Repaint(level);
     }
 
     /// <summary>Rend au niveau les cases que ce pan avait posees.</summary>
@@ -212,6 +216,8 @@ namespace TFModFortRiseShift
       }
 
       owned.Clear();
+
+      RealTiles.Repaint(level);
     }
 
     /// <summary>
@@ -305,14 +311,26 @@ namespace TFModFortRiseShift
         return;
       }
 
-      // La pierre : un corps, un liseré clair en haut, une ombre en bas. Trois valeurs
-      // suffisent a la lire comme un bloc et non comme un rectangle de couleur.
+      // **Le pan ne se dessine plus lui-meme : ce sont les VRAIES tuiles qui bougent.**
+      //
+      // Il se peignait en rectangles - un corps, un liseré, des joints - et cela se
+      // voyait : un aplat n'a ni l'usure, ni les bords, ni les jointures des tuiles d'a
+      // cote, et l'on lisait tout de suite un graphisme rapporte plutot qu'un morceau
+      // du niveau. Le jeu repeint desormais son decor a partir de la grille (voir
+      // RealTiles), avec son propre choix de tuile selon les voisines.
+      //
+      // Le repli garde l'ancien dessin : sans lui, une version du jeu qui refuserait la
+      // repeinte donnerait des pans totalement invisibles - on marcherait sur du vide et
+      // l'on se cognerait a de l'air, le pire defaut possible pour ce mode.
+      if (RealTiles.Works)
+      {
+        return;
+      }
+
       Draw.Rect(x, y, w, h, Body);
       Draw.Rect(x, y, w, 2f, Light);
       Draw.Rect(x, y + h - 3f, w, 3f, Dark);
 
-      // Les joints, tous les dix pixels : c'est ce qui la rattache visuellement au
-      // decor du jeu, qui est fait de tuiles de cette taille.
       for (int i = 1; i < width; i++)
       {
         Draw.Rect(x + i * CELL, y + 2f, 1f, h - 5f, Dark * 0.5f);
